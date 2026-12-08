@@ -32,5 +32,5 @@ Set your own signing team in *Signing & Capabilities* to run on a physical devic
 ChessTutor/Engine   rules, search, coach
 ChessTutor/Content  lessons, openings, puzzles (plain Swift data)
 ChessTutor/Views    SwiftUI screens
-Tools/              self-test
+Tools/              self-test, app icon generator (swift Tools/make_icon.swift <out.png>)
 ```
