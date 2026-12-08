@@ -18,7 +18,10 @@ struct Opening: Identifiable {
 private func m(_ uci: String, _ note: String) -> OpeningMove { OpeningMove(uci: uci, note: note) }
 
 enum OpeningBook {
-    static let all: [Opening] = [
+    static var all: [Opening] { Lang.current == .az ? azerbaijani : english }
+    static let azerbaijani: [Opening] = english.map(Localizer.opening)
+
+    static let english: [Opening] = [
         Opening(
             id: "italian", name: "Italian Game", side: .white, level: "Beginner",
             summary: "The classic. Aim your bishop at Black's weakest point (f7), build a strong centre, castle and play.",

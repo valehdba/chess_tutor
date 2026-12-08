@@ -6,8 +6,9 @@ struct BoardView: View {
     var highlights: [Int] = []
     var arrows: [(Int, Int)] = []
 
-    private let light = Color(red: 0.94, green: 0.85, blue: 0.71)
-    private let dark = Color(red: 0.71, green: 0.53, blue: 0.39)
+    @AppStorage("boardTheme") private var themeRaw = 0
+    private var light: Color { (BoardTheme(rawValue: themeRaw) ?? .classic).light }
+    private var dark: Color { (BoardTheme(rawValue: themeRaw) ?? .classic).dark }
 
     var body: some View {
         GeometryReader { geo in
@@ -39,11 +40,11 @@ struct BoardView: View {
             .shadow(radius: 4, y: 2)
         }
         .aspectRatio(1, contentMode: .fit)
-        .confirmationDialog("Promote to", isPresented: Binding(
+        .confirmationDialog(tr("Promote to"), isPresented: Binding(
             get: { model.pendingPromotion != nil },
             set: { if !$0 { model.pendingPromotion = nil } })) {
             ForEach([Kind.queen, .rook, .bishop, .knight], id: \.self) { k in
-                Button(k.name.capitalized) { model.choosePromotion(k) }
+                Button(k.localName.capitalized) { model.choosePromotion(k) }
             }
         }
     }
@@ -155,5 +156,25 @@ extension BoardView {
                       guard a.count >= 4, let f = Square.index(String(a.prefix(2))), let t = Square.index(String(a.dropFirst(2).prefix(2))) else { return nil }
                       return (f, t)
                   })
+    }
+}
+
+enum BoardTheme: Int, CaseIterable, Identifiable {
+    case classic, green, blue
+    var id: Int { rawValue }
+    var title: String { tr(["Classic", "Green", "Blue"][rawValue]) }
+    var light: Color {
+        switch self {
+        case .classic: return Color(red: 0.94, green: 0.85, blue: 0.71)
+        case .green: return Color(red: 0.93, green: 0.93, blue: 0.82)
+        case .blue: return Color(red: 0.87, green: 0.89, blue: 0.91)
+        }
+    }
+    var dark: Color {
+        switch self {
+        case .classic: return Color(red: 0.71, green: 0.53, blue: 0.39)
+        case .green: return Color(red: 0.46, green: 0.59, blue: 0.34)
+        case .blue: return Color(red: 0.55, green: 0.64, blue: 0.73)
+        }
     }
 }

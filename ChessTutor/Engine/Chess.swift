@@ -6,6 +6,7 @@ enum Side: Int {
     case white = 0, black = 1
     var opposite: Side { self == .white ? .black : .white }
     var name: String { self == .white ? "White" : "Black" }
+    var title: String { tr(name) }
 }
 
 enum Kind: Int, CaseIterable {
@@ -14,6 +15,7 @@ enum Kind: Int, CaseIterable {
     var value: Int { [100, 320, 330, 500, 900, 20000][rawValue] }
     var letter: String { ["", "N", "B", "R", "Q", "K"][rawValue] }
     var name: String { ["pawn", "knight", "bishop", "rook", "queen", "king"][rawValue] }
+    var localName: String { tr(name) }
 }
 
 struct Piece: Equatable, Hashable {

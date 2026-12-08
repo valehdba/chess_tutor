@@ -13,11 +13,18 @@ struct Puzzle: Identifiable {
     let explanation: String
 
     var side: Side { Position(fen: fen).turn }
-    var goal: String { mateIn.map { "\(side.name) to play — checkmate in \($0)" } ?? "\(side.name) to play — win material" }
+    var goal: String {
+        let who = side.title
+        if let n = mateIn { return trf("%@ to play — checkmate in %d", who, n) }
+        return trf("%@ to play — win material", who)
+    }
 }
 
 enum PuzzleBank {
-    static let all: [Puzzle] = [
+    static var all: [Puzzle] { Lang.current == .az ? azerbaijani : english }
+    static let azerbaijani: [Puzzle] = english.map(Localizer.puzzle)
+
+    static let english: [Puzzle] = [
         Puzzle(id: "p1", title: "Back-rank mate", theme: "Checkmate",
                fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", mateIn: 1, solution: [],
                hint: "The black king is trapped behind its own pawns. Which rook move gives check along the 8th rank?",

@@ -15,6 +15,8 @@ final class ProgressStore: ObservableObject {
     func solvePuzzle(_ id: String) { objectWillChange.send(); puzzlesRaw = (ids(puzzlesRaw).union([id])).sorted().joined(separator: ",") }
     func completeOpening(_ id: String) { objectWillChange.send(); openingsRaw = (ids(openingsRaw).union([id])).sorted().joined(separator: ",") }
 
+    func resetAll() { objectWillChange.send(); lessonsRaw = ""; puzzlesRaw = ""; openingsRaw = "" }
+
     var lessonCount: Int { ids(lessonsRaw).count }
     var puzzleCount: Int { ids(puzzlesRaw).count }
 }

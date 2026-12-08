@@ -1,34 +1,56 @@
 import SwiftUI
 
+struct TimeControl: Identifiable, Hashable {
+    let seconds: Int      // 0 = unlimited
+    let increment: Int
+    var id: String { "\(seconds)+\(increment)" }
+    var label: String { seconds == 0 ? tr("Unlimited") : "\(seconds / 60) + \(increment)" }
+
+    static let all: [TimeControl] = [
+        TimeControl(seconds: 0, increment: 0), TimeControl(seconds: 180, increment: 0),
+        TimeControl(seconds: 300, increment: 0), TimeControl(seconds: 600, increment: 0),
+        TimeControl(seconds: 300, increment: 3)
+    ]
+}
+
 struct PlayView: View {
     @State private var started = false
     @State private var side: Side = .white
     @State private var level: Engine.Level = .beginner
+    @State private var control = TimeControl.all[0]
+    @State private var gameID = UUID()
 
     var body: some View {
         NavigationStack {
             if started {
-                GameView(userSide: side, level: level, onExit: { started = false })
+                GameView(userSide: side, level: level, control: control, onExit: { started = false })
+                    .id(gameID)
             } else {
                 Form {
-                    Section("You play") {
-                        Picker("Colour", selection: $side) {
-                            Text("White").tag(Side.white); Text("Black").tag(Side.black)
+                    Section(tr("You play")) {
+                        Picker(tr("Colour"), selection: $side) {
+                            Text(tr("White")).tag(Side.white); Text(tr("Black")).tag(Side.black)
                         }.pickerStyle(.segmented)
                     }
-                    Section("Opponent") {
-                        Picker("Level", selection: $level) {
-                            ForEach(Engine.Level.allCases) { Text($0.rawValue).tag($0) }
+                    Section(tr("Opponent")) {
+                        Picker(tr("Level"), selection: $level) {
+                            ForEach(Engine.Level.allCases) { Text($0.title).tag($0) }
                         }.pickerStyle(.segmented)
                         Text(level.blurb).font(.footnote).foregroundStyle(.secondary)
                     }
+                    Section(tr("Time control")) {
+                        Picker(tr("Time control"), selection: $control) {
+                            ForEach(TimeControl.all) { Text($0.label).tag($0) }
+                        }.pickerStyle(.segmented)
+                        Text(tr("Minutes + increment per move (seconds)")).font(.footnote).foregroundStyle(.secondary)
+                    }
                     Section {
-                        Label("A coach comments on every move you make: opening principles, tactics, and mistakes.", systemImage: "graduationcap")
+                        Label(tr("A coach comments on every move you make: opening principles, tactics, and mistakes."), systemImage: "graduationcap")
                             .font(.footnote)
-                        Button("Start game") { started = true }.buttonStyle(.borderedProminent)
+                        Button(tr("Start game")) { gameID = UUID(); started = true }.buttonStyle(.borderedProminent)
                     }
                 }
-                .navigationTitle("Play & Learn")
+                .navigationTitle(tr("Play & Learn"))
             }
         }
     }
@@ -37,30 +59,35 @@ struct PlayView: View {
 struct GameView: View {
     let userSide: Side
     let level: Engine.Level
+    let control: TimeControl
     let onExit: () -> Void
 
+    @AppStorage("coachOn") private var coachOn = true
     @StateObject private var model = BoardModel()
     @State private var history: [(Position, Move)] = []
     @State private var coaching: Coaching?
     @State private var thinking = false
     @State private var result: String?
     @State private var sans: [String] = []
+    @State private var clocks: [Double] = [0, 0]
+    @State private var confirmResign = false
+    private let ticker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 10) {
-                HStack {
-                    Text(statusText).font(.subheadline.bold())
-                    if thinking { ProgressView().scaleEffect(0.8) }
-                    Spacer()
-                    Button("Quit", role: .destructive) { onExit() }
-                }
+            VStack(spacing: 8) {
+                playerBar(side: userSide.opposite, name: tr("Engine") + " · " + level.title)
                 BoardView(model: model, flipped: userSide == .black, highlights: [], arrows: [])
-                coachCard
+                playerBar(side: userSide, name: tr("You"))
+                Text(statusText).font(.subheadline.bold()).frame(maxWidth: .infinity, alignment: .leading)
+                if coachOn { coachCard }
+                if let r = result { resultCard(r) }
                 HStack {
-                    Button { hint() } label: { Label("Hint", systemImage: "lightbulb") }
-                    Button { undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
-                        .disabled(history.count < 1 || thinking)
+                    Button { hint() } label: { Label(tr("Hint"), systemImage: "lightbulb") }
+                    Button { undo() } label: { Label(tr("Undo"), systemImage: "arrow.uturn.backward") }
+                        .disabled(history.isEmpty || thinking || control.seconds > 0 || result != nil)
+                    Button(role: .destructive) { confirmResign = true } label: { Label(tr("Resign"), systemImage: "flag.fill") }
+                        .disabled(result != nil)
                 }.buttonStyle(.bordered)
                 if !sans.isEmpty {
                     Text(movesText).font(.caption.monospaced()).foregroundStyle(.secondary)
@@ -68,13 +95,66 @@ struct GameView: View {
                 }
             }.padding()
         }
-        .navigationTitle("vs \(level.rawValue)").inlineTitle()
+        .navigationTitle(level.title).inlineTitle()
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Quit")) { onExit() } } }
+        .confirmationDialog(tr("Resign this game?"), isPresented: $confirmResign, titleVisibility: .visible) {
+            Button(tr("Resign"), role: .destructive) { finish(tr("You resigned")) }
+        }
         .onAppear { start() }
+        .onReceive(ticker) { _ in tick() }
     }
 
+    // MARK: Subviews
+
+    private func playerBar(side: Side, name: String) -> some View {
+        HStack {
+            Circle().fill(side == .white ? Color.white : Color.black).overlay(Circle().stroke(.secondary)).frame(width: 14, height: 14)
+            Text(name).font(.subheadline.bold())
+            Text(capturedText(by: side)).font(.callout)
+            let diff = materialDiff(for: side)
+            if diff > 0 { Text("+\(diff)").font(.caption.bold()).foregroundStyle(.secondary) }
+            Spacer()
+            if control.seconds > 0 {
+                Text(clockText(clocks[side.rawValue])).font(.title3.monospacedDigit().bold())
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .background(model.position.turn == side && result == nil ? Color.accentColor.opacity(0.25) : Color.gray.opacity(0.15),
+                                in: RoundedRectangle(cornerRadius: 8))
+                    .foregroundColor(clocks[side.rawValue] < 20 ? .red : .primary)
+            }
+        }
+    }
+
+    private var coachCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(tr("Coach"), systemImage: "graduationcap.fill").font(.caption.bold()).foregroundStyle(.secondary)
+            if let c = coaching {
+                Text(c.headline).font(.headline).foregroundColor(color(c.grade))
+                Text(c.detail).font(.callout)
+            } else {
+                Text(tr("Make a move. Remember: control the centre, develop your knights and bishops, castle early.")).font(.callout)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding().background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func resultCard(_ r: String) -> some View {
+        VStack(spacing: 8) {
+            Text(r).font(.title3.bold()).multilineTextAlignment(.center)
+            HStack {
+                Button(tr("Rematch")) { start() }.buttonStyle(.borderedProminent)
+                Button(tr("Quit")) { onExit() }.buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity).padding().background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    // MARK: Text helpers
+
     private var statusText: String {
-        if let r = result { return r }
-        return model.position.turn == userSide ? "Your move" + (model.position.inCheck ? " — check!" : "") : "Opponent is thinking…"
+        if result != nil { return "" }
+        if thinking && model.position.turn != userSide { return tr("Opponent is thinking…") }
+        return model.position.turn == userSide ? tr("Your move") + (model.position.inCheck ? " — " + tr("check!") : "") : tr("Opponent is thinking…")
     }
 
     private var movesText: String {
@@ -83,29 +163,65 @@ struct GameView: View {
         return out
     }
 
-    private var coachCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label("Coach", systemImage: "graduationcap.fill").font(.caption.bold()).foregroundStyle(.secondary)
-            if let c = coaching {
-                Text(c.headline).font(.headline).foregroundColor(color(c.grade))
-                Text(c.detail).font(.callout)
-            } else {
-                Text("Make a move. Remember: control the centre, develop your knights and bishops, castle early.").font(.callout)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding().background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+    private func clockText(_ t: Double) -> String {
+        let s = max(Int(t.rounded(.up)), 0)
+        return String(format: "%d:%02d", s / 60, s % 60)
     }
 
     private func color(_ g: Coaching.Grade) -> Color {
         switch g { case .brilliant: return .green; case .good: return .teal; case .inaccuracy: return .yellow; case .mistake: return .orange; case .blunder: return .red }
     }
 
+    // MARK: Captured pieces
+
+    private static let full: [Kind: Int] = [.pawn: 8, .knight: 2, .bishop: 2, .rook: 2, .queen: 1]
+
+    /// Pieces of the opponent that `side` has captured.
+    private func capturedText(by side: Side) -> String {
+        let glyphs: [Kind: String] = [.pawn: "♟", .knight: "♞", .bishop: "♝", .rook: "♜", .queen: "♛"]
+        var out = ""
+        for k in [Kind.queen, .rook, .bishop, .knight, .pawn] {
+            let present = model.position.board.compactMap { $0 }.filter { $0.side == side.opposite && $0.kind == k }.count
+            let missing = max((Self.full[k] ?? 0) - present, 0)
+            out += String(repeating: (glyphs[k] ?? "") + "\u{FE0E}", count: missing)
+        }
+        return out
+    }
+
+    private func materialDiff(for side: Side) -> Int {
+        func total(_ s: Side) -> Int { model.position.board.compactMap { $0 }.filter { $0.side == s && $0.kind != .king }.reduce(0) { $0 + $1.kind.value } }
+        return (total(side) - total(side.opposite)) / 100
+    }
+
+    // MARK: Game flow
+
     private func start() {
-        history = []; sans = []; coaching = nil; result = nil
+        history = []; sans = []; coaching = nil; result = nil; thinking = false
+        clocks = [Double(control.seconds), Double(control.seconds)]
         model.reset(fen: Position.startFEN, interactive: true, userSide: userSide)
         model.onUserMove = { move in userMoved(move) }
         if userSide == .black { engineMove() }
+    }
+
+    private func tick() {
+        guard result == nil, control.seconds > 0, history.count >= 2 else { return }
+        let side = model.position.turn
+        clocks[side.rawValue] -= 0.1
+        if clocks[side.rawValue] <= 0 {
+            clocks[side.rawValue] = 0
+            finish(side == userSide ? tr("You ran out of time") : tr("Opponent ran out of time"))
+        }
+    }
+
+    private func finish(_ text: String) {
+        result = text
+        model.interactive = false
+        thinking = false
+        Haptics.success()
+    }
+
+    private func addIncrement(_ side: Side) {
+        if control.seconds > 0 { clocks[side.rawValue] += Double(control.increment) }
     }
 
     private func userMoved(_ move: Move) {
@@ -114,12 +230,19 @@ struct GameView: View {
         sans.append(before.san(move))
         history.append((before, move))
         model.apply(move)
-        if checkEnd() { coaching = Coach.review(before: before, move: move); return }
+        addIncrement(userSide)
+        if checkEnd() {
+            if coachOn { coaching = Coach.review(before: before, move: move) }
+            return
+        }
         thinking = true
+        let wantReview = coachOn
         Task {
-            let review = await Task.detached(priority: .userInitiated) { Coach.review(before: before, move: move) }.value
-            coaching = review
-            if review.grade.isBad { Haptics.error() }
+            if wantReview {
+                let review = await Task.detached(priority: .userInitiated) { Coach.review(before: before, move: move) }.value
+                coaching = review
+                if review.grade.isBad { Haptics.error() }
+            }
             thinking = false
             engineMove()
         }
@@ -134,10 +257,11 @@ struct GameView: View {
             let move = await Task.detached(priority: .userInitiated) { Engine.choose(pos, level: lvl) }.value
             try? await Task.sleep(nanoseconds: 300_000_000)
             thinking = false
-            guard let move, model.position == pos else { return }
+            guard result == nil, let move, model.position == pos else { return }
             sans.append(pos.san(move))
             history.append((pos, move))
             model.apply(move)
+            addIncrement(userSide.opposite)
             _ = checkEnd()
         }
     }
@@ -146,11 +270,10 @@ struct GameView: View {
     private func checkEnd() -> Bool {
         let p = model.position
         if p.isCheckmate {
-            result = p.turn == userSide ? "Checkmate — you lost" : "Checkmate — you won! 🎉"
-        } else if p.isStalemate { result = "Draw by stalemate"
-        } else if p.isInsufficientMaterial { result = "Draw — insufficient material"
-        } else if p.halfmove >= 100 { result = "Draw — 50-move rule" }
-        if result != nil { model.interactive = false }
+            finish(p.turn == userSide ? tr("Checkmate — you lost") : tr("Checkmate — you won! 🎉"))
+        } else if p.isStalemate { finish(tr("Draw by stalemate"))
+        } else if p.isInsufficientMaterial { finish(tr("Draw — insufficient material"))
+        } else if p.halfmove >= 100 { finish(tr("Draw — 50-move rule")) }
         return result != nil
     }
 
@@ -165,7 +288,6 @@ struct GameView: View {
 
     private func undo() {
         guard !thinking else { return }
-        // Roll back to the user's previous turn.
         while let last = history.popLast() {
             sans.removeLast()
             model.reset(fen: last.0.fen, interactive: true, userSide: userSide)

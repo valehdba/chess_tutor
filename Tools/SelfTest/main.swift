@@ -12,8 +12,12 @@ for (fen, d, want) in tests {
   if got != want { bad = true }
 }
 
-// ---- Content validation ----
+// ---- Content validation (both languages) ----
 func fail(_ m: String) { print("FAIL", m); bad = true }
+
+for lang in AppLang.allCases {
+Lang.current = lang
+print("-- content check:", lang.rawValue)
 
 for pz in PuzzleBank.all {
     let pos = Position(fen: pz.fen)
@@ -50,6 +54,67 @@ for o in OpeningBook.all {
         cur = cur.making(m)
     }
 }
+
+// Solve every puzzle through PuzzleSession, as the UI does.
+for pz in PuzzleBank.all {
+    var session = PuzzleSession(pz)
+    var pos = Position(fen: pz.fen)
+    var solved = false
+    for _ in 0..<8 {
+        let move: Move?
+        if let n = pz.mateIn { move = Engine.matingMoves(pos, in: n - session.step).first }
+        else { move = pos.legalMove(uci: pz.solution[session.step]) }
+        guard let m = move else { fail("puzzle \(pz.id) [\(lang.rawValue)]: no move to try"); break }
+        let before = pos
+        switch session.attempt(m, from: before) {
+        case .wrong: fail("puzzle \(pz.id): session rejected a correct move \(m.uci)")
+        case .solved: solved = true
+        case .continues(let reply):
+            pos = before.making(m)
+            if let r = reply { pos = pos.making(r) }
+        }
+        if solved || bad { break }
+    }
+    if !solved { fail("puzzle \(pz.id): session never reported solved") }
+    // a clearly wrong move must be rejected
+    var s2 = PuzzleSession(pz)
+    let p0 = Position(fen: pz.fen)
+    let wrongMoves = p0.legalMoves().filter { m in
+        if let n = pz.mateIn { return !Engine.matingMoves(p0, in: n).contains(m) }
+        return m.uci != pz.solution[0]
+    }
+    if let w = wrongMoves.first, s2.attempt(w, from: p0) != .wrong { fail("puzzle \(pz.id): wrong move \(w.uci) accepted") }
+}
+}
+
+// ---- Translation structure (Azerbaijani must mirror English) ----
+func nonEmpty(_ t: String, _ what: String) { if t.trimmingCharacters(in: .whitespaces).isEmpty { fail("empty translation: \(what)") } }
+for c in CourseLibrary.english {
+    if AZContent.courses[c.id] == nil { fail("missing az course \(c.id)") }
+    for l in c.lessons {
+        guard let az = AZContent.lessons[l.id] else { fail("missing az lesson \(l.id)"); continue }
+        nonEmpty(az.title, l.id); nonEmpty(az.subtitle, l.id)
+        if az.steps.count != l.steps.count { fail("az lesson \(l.id): \(az.steps.count) steps, English has \(l.steps.count)"); continue }
+        for (e, a) in zip(l.steps, az.steps) {
+            nonEmpty(a.title, l.id); nonEmpty(a.text, l.id)
+            if let t = e.task {
+                if a.hint == nil || a.ok == nil { fail("az lesson \(l.id) '\(e.title)': task needs hint and ok") }
+                if t.wrong != LessonTask.defaultWrong && a.wrong == nil { fail("az lesson \(l.id) '\(e.title)': custom wrong text missing") }
+            } else if a.hint != nil || a.ok != nil { fail("az lesson \(l.id) '\(e.title)': has task text but English step has none") }
+        }
+    }
+}
+let enIDs = Set(CourseLibrary.english.flatMap { $0.lessons.map { $0.id } })
+for id in AZContent.lessons.keys where !enIDs.contains(id) { fail("az lesson \(id) has no English lesson") }
+for o in OpeningBook.english {
+    guard let az = AZContent.openings[o.id] else { fail("missing az opening \(o.id)"); continue }
+    if az.notes.count != o.moves.count { fail("az opening \(o.id): \(az.notes.count) notes for \(o.moves.count) moves") }
+    if az.ideas.count != o.ideas.count { fail("az opening \(o.id): idea count") }
+}
+for p in PuzzleBank.english where AZContent.puzzles[p.id] == nil { fail("missing az puzzle \(p.id)") }
+for (k, v) in UIStrings.az { nonEmpty(v, "UI \(k)"); if k.contains("%") && v.filter({ $0 == "%" }).count != k.filter({ $0 == "%" }).count { fail("format mismatch: \(k)") } }
+Lang.current = .az
+
 let t0 = Date()
 _ = Engine.choose(Position(fen: FENBench.mid), level: .strong)
 print("strong move took", String(format: "%.2fs", Date().timeIntervalSince(t0)))

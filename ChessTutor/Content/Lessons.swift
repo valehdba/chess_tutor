@@ -4,7 +4,8 @@ struct LessonTask {
     let accepted: [String]   // UCI moves that complete the task
     let hint: String
     let success: String
-    var wrong: String = "Not quite — look at the hint and try again."
+    static let defaultWrong = "Not quite — look at the hint and try again."
+    var wrong: String = LessonTask.defaultWrong
 
     init(_ accepted: [String], hint: String, success: String, wrong: String? = nil) {
         self.accepted = accepted
@@ -57,7 +58,12 @@ private enum FEN {
 }
 
 enum CourseLibrary {
-    static let all: [Course] = ([basics, openingPrinciples, tactics, mates, endgames, strategy]).map { c in
+    /// Courses in the current app language.
+    static var all: [Course] { Lang.current == .az ? azerbaijani : english }
+
+    static let azerbaijani: [Course] = english.map(Localizer.course)
+
+    static let english: [Course] = ([basics, openingPrinciples, tactics, mates, endgames, strategy]).map { c in
         Course(id: c.id, title: c.title, blurb: c.blurb, icon: c.icon, colorName: c.colorName,
                lessons: c.lessons + (extra[c.id] ?? []))
     }

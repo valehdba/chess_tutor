@@ -7,7 +7,7 @@ struct OpeningsView: View {
         NavigationStack {
             List {
                 ForEach(["White", "Black"], id: \.self) { title in
-                    Section("Playing \(title)") {
+                    Section(tr("Playing \(title)")) {
                         ForEach(OpeningBook.all.filter { $0.side.name == title }) { o in
                             NavigationLink(value: o.id) {
                                 VStack(alignment: .leading, spacing: 3) {
@@ -15,7 +15,7 @@ struct OpeningsView: View {
                                         Text(o.name).font(.headline)
                                         if progress.isOpeningDone(o.id) { Image(systemName: "checkmark.seal.fill").foregroundColor(.green) }
                                         Spacer()
-                                        Text(o.level).font(.caption).padding(.horizontal, 8).padding(.vertical, 2)
+                                        Text(tr(o.level)).font(.caption).padding(.horizontal, 8).padding(.vertical, 2)
                                             .background(.quaternary, in: Capsule())
                                     }
                                     Text(o.summary).font(.footnote).foregroundStyle(.secondary)
@@ -25,7 +25,7 @@ struct OpeningsView: View {
                     }
                 }
             }
-            .navigationTitle("Openings")
+            .navigationTitle(tr("Openings"))
             .navigationDestination(for: String.self) { id in
                 if let o = OpeningBook.all.first(where: { $0.id == id }) { OpeningDetailView(opening: o) }
             }
@@ -45,8 +45,8 @@ struct OpeningDetailView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                Picker("Mode", selection: $practice) {
-                    Text("Watch").tag(false); Text("Practice").tag(true)
+                Picker(tr("Mode"), selection: $practice) {
+                    Text(tr("Watch")).tag(false); Text(tr("Practice")).tag(true)
                 }.pickerStyle(.segmented)
                 BoardView(model: model, flipped: opening.side == .black, highlights: [], arrows: [])
                 VStack(alignment: .leading, spacing: 8) {
@@ -61,10 +61,10 @@ struct OpeningDetailView: View {
                 HStack {
                     Button { go(to: ply - 1) } label: { Image(systemName: "chevron.left") }.disabled(ply == 0)
                     Spacer()
-                    Button("Restart") { go(to: 0) }
+                    Button(tr("Restart")) { go(to: 0) }
                     Spacer()
                     if practice {
-                        Button("Show move") { showBookMove() }.disabled(ply >= opening.moves.count)
+                        Button(tr("Show move")) { showBookMove() }.disabled(ply >= opening.moves.count)
                     } else {
                         Button { go(to: ply + 1) } label: { Image(systemName: "chevron.right") }.disabled(ply >= opening.moves.count)
                     }
@@ -77,7 +77,7 @@ struct OpeningDetailView: View {
     }
 
     private var currentTitle: String {
-        if ply == 0 { return practice ? "Play the \(opening.side.name) moves" : "Starting position" }
+        if ply == 0 { return practice ? tr("Play the \(opening.side.name) moves") : tr("Starting position") }
         let pos = position(after: ply - 1)
         return "\(ply % 2 == 1 ? "\((ply + 1) / 2)." : "\(ply / 2)…") \(pos.san(pos.legalMove(uci: opening.moves[ply - 1].uci)!))"
     }
@@ -93,7 +93,7 @@ struct OpeningDetailView: View {
         model.reset(fen: position(after: t).fen, interactive: practice && t < opening.moves.count, userSide: opening.side)
         if t > 0, let m = position(after: t - 1).legalMove(uci: opening.moves[t - 1].uci) { model.lastMove = m }
         ply = t; good = true
-        message = t == 0 ? (practice ? "You are \(opening.side.name). \(opening.side == .white ? "Make the first move." : "White will start; reply with the book move.")" : opening.summary)
+        message = t == 0 ? (practice ? trf("You are %@.", opening.side.title) + " " + (opening.side == .white ? tr("Make the first move.") : tr("White will start; reply with the book move.")) : opening.summary)
                           : opening.moves[t - 1].note
         model.onUserMove = { move in userMoved(move) }
         if practice { autoReplyIfNeeded() }
@@ -112,7 +112,7 @@ struct OpeningDetailView: View {
 
     private func finishIfDone() {
         if practice && ply >= opening.moves.count {
-            message = "Line complete! " + (opening.moves.last?.note ?? "")
+            message = tr("Line complete!") + " " + (opening.moves.last?.note ?? "")
             progress.completeOpening(opening.id); Haptics.success()
         }
     }
@@ -126,7 +126,7 @@ struct OpeningDetailView: View {
             let pos = model.position
             let bookSAN = pos.legalMove(uci: book.uci).map { pos.san($0) } ?? book.uci
             good = false; Haptics.error()
-            message = "Not the book move here. The main line is \(bookSAN): \(book.note)"
+            message = trf("Not the book move here. The main line is %@: %@", bookSAN, book.note)
         }
     }
 

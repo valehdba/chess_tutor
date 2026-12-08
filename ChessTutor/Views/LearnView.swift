@@ -8,10 +8,10 @@ struct LearnView: View {
             List {
                 Section {
                     HStack(spacing: 16) {
-                        stat("\(progress.lessonCount)", "lessons done")
-                        stat("\(progress.puzzleCount)", "puzzles solved")
+                        stat("\(progress.lessonCount)", tr("lessons done"))
+                        stat("\(progress.puzzleCount)", tr("puzzles solved"))
                     }
-                } header: { Text("Your progress") }
+                } header: { Text(tr("Your progress")) }
                 ForEach(CourseLibrary.all) { course in
                     NavigationLink(value: course.id) {
                         HStack(spacing: 14) {
@@ -30,7 +30,7 @@ struct LearnView: View {
                     }
                 }
             }
-            .navigationTitle("Learn Chess")
+            .navigationTitle(tr("Learn Chess"))
             .navigationDestination(for: String.self) { id in
                 if let c = CourseLibrary.all.first(where: { $0.id == id }) { CourseView(course: c) }
             }
@@ -113,19 +113,19 @@ struct LessonView: View {
 
     private var controls: some View {
         HStack {
-            Button { index -= 1 } label: { Label("Back", systemImage: "chevron.left") }
+            Button { index -= 1 } label: { Label(tr("Back"), systemImage: "chevron.left") }
                 .disabled(index == 0)
             Spacer()
             if step.task != nil && !taskDone {
-                Button { showHint = true } label: { Label("Hint", systemImage: "lightbulb") }
+                Button { showHint = true } label: { Label(tr("Hint"), systemImage: "lightbulb") }
                     .buttonStyle(.bordered)
             }
             Spacer()
             if finished {
-                Button("Finish") { progress.completeLesson(lesson.id); Haptics.success(); dismiss() }
+                Button(tr("Finish")) { progress.completeLesson(lesson.id); Haptics.success(); dismiss() }
                     .buttonStyle(.borderedProminent)
             } else {
-                Button { index += 1 } label: { Label("Next", systemImage: "chevron.right").labelStyle(.titleAndIcon) }
+                Button { index += 1 } label: { Label(tr("Next"), systemImage: "chevron.right").labelStyle(.titleAndIcon) }
                     .buttonStyle(.borderedProminent)
                     .disabled(step.task != nil && !taskDone)
             }

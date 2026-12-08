@@ -103,13 +103,14 @@ enum Engine {
     enum Level: String, CaseIterable, Identifiable {
         case beginner = "Beginner", club = "Club player", strong = "Strong"
         var id: String { rawValue }
+        var title: String { tr(rawValue) }
         var depth: Int { switch self { case .beginner: return 2; case .club: return 2; case .strong: return 3 } }
         var noise: Int { switch self { case .beginner: return 160; case .club: return 35; case .strong: return 0 } }
         var blurb: String {
             switch self {
-            case .beginner: return "Makes frequent mistakes. Great for practising your opening."
-            case .club: return "Plays solid chess but misses deeper tactics."
-            case .strong: return "Sees tactics three plies deep. Be careful!"
+            case .beginner: return tr("Makes frequent mistakes. Great for practising your opening.")
+            case .club: return tr("Plays solid chess but misses deeper tactics.")
+            case .strong: return tr("Sees tactics three plies deep. Be careful!")
             }
         }
     }
