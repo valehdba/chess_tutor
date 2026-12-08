@@ -57,7 +57,10 @@ private enum FEN {
 }
 
 enum CourseLibrary {
-    static let all: [Course] = [openingPrinciples, tactics, mates, endgames, strategy]
+    static let all: [Course] = ([basics, openingPrinciples, tactics, mates, endgames, strategy]).map { c in
+        Course(id: c.id, title: c.title, blurb: c.blurb, icon: c.icon, colorName: c.colorName,
+               lessons: c.lessons + (extra[c.id] ?? []))
+    }
 
     // MARK: 1. Opening principles
 

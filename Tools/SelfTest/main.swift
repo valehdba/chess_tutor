@@ -38,7 +38,10 @@ for c in CourseLibrary.all { for l in c.lessons { for st in l.steps {
     if pos.kingSquare(.white) == nil || pos.kingSquare(.black) == nil { fail("lesson \(l.id): missing king") }
     for h in st.highlights where Square.index(h) == nil { fail("lesson \(l.id): bad square \(h)") }
     for a in st.arrows where Square.index(String(a.prefix(2))) == nil || Square.index(String(a.suffix(2))) == nil { fail("lesson \(l.id): bad arrow \(a)") }
-    if let t = st.task { for u in t.accepted where pos.legalMove(uci: u) == nil { fail("lesson \(l.id) '\(st.title)': illegal task move \(u)") } }
+    if let t = st.task { for u in t.accepted {
+        guard let mv = pos.legalMove(uci: u) else { fail("lesson \(l.id) '\(st.title)': illegal task move \(u)"); continue }
+        if t.success.contains("#") && !pos.making(mv).isCheckmate { fail("lesson \(l.id) '\(st.title)': \(u) is not mate") }
+    } }
 }}}
 for o in OpeningBook.all {
     var cur = Position()

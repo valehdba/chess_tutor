@@ -6,9 +6,9 @@ A SwiftUI iPhone app that teaches chess from the first move to the final checkma
 
 | Tab | What you get |
 |-----|--------------|
-| **Learn** | 5 courses, 26 interactive lessons: opening principles, tactics (fork, pin, skewer, discovered attack), checkmate patterns, endgames, strategy and a thinking process |
+| **Learn** | 6 courses, 42 interactive lessons: opening principles, tactics (fork, pin, skewer, discovered attack), checkmate patterns, endgames, strategy and a thinking process |
 | **Openings** | Italian, Ruy Lopez, Queen's Gambit, London, Sicilian, French, Caro-Kann and Scholar's Mate defence — *Watch* with an explanation for each move, or *Practice* by playing the book moves |
-| **Puzzles** | Mate-in-N, forks, skewers, discoveries — hints and explanations |
+| **Puzzles** | 18 puzzles: mate-in-N, forks, skewers, discoveries — hints and explanations |
 | **Play** | Play the engine at 3 levels; a coach grades each of your moves (opening principles, hung pieces, missed tactics), with hints and undo |
 
 ## Build
