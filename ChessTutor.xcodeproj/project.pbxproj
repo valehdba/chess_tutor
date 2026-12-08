@@ -12,6 +12,7 @@
 		37833C0B3A3A687CA91293A4 /* Chess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4782841F966CDD19D92B7098 /* Chess.swift */; };
 		3BEDCAD1B97CD0A1ED4C50A0 /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C6FB4F9728B508A16047088 /* BoardView.swift */; };
 		55D1A4B76210CDCF7BF635FC /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78FB6EBB6D3AEED0E7D48888 /* Search.swift */; };
+		5FBD56F6116CBAD49B493BE6 /* LessonsMore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67108409D2E6F3CBB847A4D8 /* LessonsMore.swift */; };
 		85CB191A7D73A0F3E06D28D6 /* OpeningsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC08A5FC11DDB63B22629AC /* OpeningsView.swift */; };
 		94BC6E8A17140208E1B82079 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0976996CC6F13A648BBEA33 /* ProgressStore.swift */; };
 		96D17BEEBCBA5C990CD145C3 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19F3AD5298B3F459B4BA303 /* ContentView.swift */; };
@@ -31,6 +32,7 @@
 		2829D7FA91014AA470C78749 /* Coach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coach.swift; sourceTree = "<group>"; };
 		4782841F966CDD19D92B7098 /* Chess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chess.swift; sourceTree = "<group>"; };
 		64A6724F58E698923A7F2F92 /* Openings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Openings.swift; sourceTree = "<group>"; };
+		67108409D2E6F3CBB847A4D8 /* LessonsMore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonsMore.swift; sourceTree = "<group>"; };
 		6C6FB4F9728B508A16047088 /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
 		78FB6EBB6D3AEED0E7D48888 /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
 		7E375B129E4C53674C91AC8C /* Lessons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lessons.swift; sourceTree = "<group>"; };
@@ -82,6 +84,7 @@
 			isa = PBXGroup;
 			children = (
 				7E375B129E4C53674C91AC8C /* Lessons.swift */,
+				67108409D2E6F3CBB847A4D8 /* LessonsMore.swift */,
 				64A6724F58E698923A7F2F92 /* Openings.swift */,
 				14F28FBB9DA9975102C27691 /* Puzzles.swift */,
 			);
@@ -192,6 +195,7 @@
 				96D17BEEBCBA5C990CD145C3 /* ContentView.swift in Sources */,
 				EE52D4FC371BAD12C2E3ABC9 /* LearnView.swift in Sources */,
 				2B6D42BA45CA6189461D091F /* Lessons.swift in Sources */,
+				5FBD56F6116CBAD49B493BE6 /* LessonsMore.swift in Sources */,
 				2DC7B5381FE26D919E6790FE /* Openings.swift in Sources */,
 				85CB191A7D73A0F3E06D28D6 /* OpeningsView.swift in Sources */,
 				C2361D75E5CF51B02BF3B6D1 /* PlayView.swift in Sources */,

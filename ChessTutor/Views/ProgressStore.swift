@@ -36,6 +36,7 @@ func courseColor(_ name: String) -> Color {
     case "purple": return .purple
     case "blue": return .blue
     case "red": return .red
+    case "teal": return .teal
     default: return .accentColor
     }
 }
