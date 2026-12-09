@@ -108,24 +108,133 @@ struct BoardView: View {
     }
 }
 
+/// Vector Staunton-style chess pieces, drawn in a 100x100 design grid.
+struct PieceArt {
+    var parts: [Path] = []          // filled + outlined shapes, back to front
+    var lines: [Path] = []          // inner detail strokes
+    var dots: [(CGPoint, CGFloat)] = []   // small detail circles (eyes, nostrils)
+
+    private static func rr(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat) -> Path {
+        Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: r)
+    }
+    private static func circle(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
+    }
+    private static func poly(_ pts: [(CGFloat, CGFloat)]) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: pts[0].0, y: pts[0].1))
+        for q in pts.dropFirst() { p.addLine(to: CGPoint(x: q.0, y: q.1)) }
+        p.closeSubpath()
+        return p
+    }
+    private static func base() -> [Path] { [rr(24, 84, 52, 9, 3.5), rr(29, 77, 42, 8, 3.5)] }
+
+    static func make(_ kind: Kind) -> PieceArt {
+        var a = PieceArt()
+        func taper(_ top: CGFloat, _ w: CGFloat) -> Path {
+            var p = Path()
+            p.move(to: CGPoint(x: 50 - w / 2, y: top))
+            p.addCurve(to: CGPoint(x: 31, y: 79), control1: CGPoint(x: 50 - w / 2, y: top + 14), control2: CGPoint(x: 35, y: 70))
+            p.addLine(to: CGPoint(x: 69, y: 79))
+            p.addCurve(to: CGPoint(x: 50 + w / 2, y: top), control1: CGPoint(x: 65, y: 70), control2: CGPoint(x: 50 + w / 2, y: top + 14))
+            p.closeSubpath()
+            return p
+        }
+        switch kind {
+        case .pawn:
+            a.parts = base() + [taper(50, 20), rr(33, 45, 34, 7, 3.5), circle(50, 33, 11.5)]
+        case .rook:
+            a.parts = base() + [poly([(37, 38), (33, 79), (67, 79), (63, 38)]),
+                poly([(30, 17), (38, 17), (38, 24), (44, 24), (44, 17), (56, 17), (56, 24), (62, 24), (62, 17), (70, 17), (70, 37), (30, 37)]),
+                rr(30, 35, 40, 6, 2.5)]
+            var l = Path(); l.move(to: CGPoint(x: 31, y: 24)); l.addLine(to: CGPoint(x: 69, y: 24)); a.lines = [l]
+        case .bishop:
+            var m = Path()
+            m.move(to: CGPoint(x: 50, y: 18))
+            m.addCurve(to: CGPoint(x: 60, y: 52), control1: CGPoint(x: 66, y: 26), control2: CGPoint(x: 68, y: 42))
+            m.addLine(to: CGPoint(x: 40, y: 52))
+            m.addCurve(to: CGPoint(x: 50, y: 18), control1: CGPoint(x: 32, y: 42), control2: CGPoint(x: 34, y: 26))
+            m.closeSubpath()
+            a.parts = base() + [taper(54, 17), rr(33, 50, 34, 7, 3.5), m, circle(50, 15, 4.8)]
+            var c = Path()
+            c.move(to: CGPoint(x: 50, y: 27)); c.addLine(to: CGPoint(x: 50, y: 41))
+            c.move(to: CGPoint(x: 43.5, y: 34)); c.addLine(to: CGPoint(x: 56.5, y: 34))
+            a.lines = [c]
+        case .queen:
+            let tips: [(CGFloat, CGFloat)] = [(27, 22), (38, 15), (50, 12), (62, 15), (73, 22)]
+            let valleys: [(CGFloat, CGFloat)] = [(33, 34), (44, 31), (56, 31), (67, 34)]
+            var pts: [(CGFloat, CGFloat)] = [(34, 43)]
+            for k in 0..<5 { pts.append(tips[k]); if k < 4 { pts.append(valleys[k]) } }
+            pts.append((66, 43))
+            a.parts = base() + [taper(46, 20), rr(32, 41, 36, 7, 3.5), poly(pts)] + tips.map { circle($0.0, $0.1 - 2.5, 3.6) }
+            var l = Path(); l.move(to: CGPoint(x: 36, y: 42)); l.addLine(to: CGPoint(x: 64, y: 42)); a.lines = [l]
+        case .king:
+            var d = Path()
+            d.move(to: CGPoint(x: 33, y: 43))
+            d.addCurve(to: CGPoint(x: 50, y: 22), control1: CGPoint(x: 26, y: 30), control2: CGPoint(x: 36, y: 22))
+            d.addCurve(to: CGPoint(x: 67, y: 43), control1: CGPoint(x: 64, y: 22), control2: CGPoint(x: 74, y: 30))
+            d.closeSubpath()
+            a.parts = base() + [taper(46, 20), rr(32, 41, 36, 7, 3.5), d, rr(46.5, 5, 7, 24, 2), rr(40, 11, 20, 7, 2)]
+            var l = Path(); l.move(to: CGPoint(x: 50, y: 29)); l.addLine(to: CGPoint(x: 50, y: 41)); a.lines = [l]
+        case .knight:
+            var k = Path()
+            k.move(to: CGPoint(x: 30, y: 79))
+            k.addCurve(to: CGPoint(x: 42, y: 56), control1: CGPoint(x: 30, y: 68), control2: CGPoint(x: 36, y: 62))
+            k.addCurve(to: CGPoint(x: 25, y: 60), control1: CGPoint(x: 36, y: 56), control2: CGPoint(x: 30, y: 59))
+            k.addCurve(to: CGPoint(x: 21, y: 50), control1: CGPoint(x: 19, y: 61), control2: CGPoint(x: 17, y: 54))
+            k.addCurve(to: CGPoint(x: 36, y: 28), control1: CGPoint(x: 24, y: 44), control2: CGPoint(x: 30, y: 36))
+            k.addLine(to: CGPoint(x: 38, y: 14))
+            k.addLine(to: CGPoint(x: 46, y: 22))
+            k.addCurve(to: CGPoint(x: 72, y: 62), control1: CGPoint(x: 66, y: 24), control2: CGPoint(x: 78, y: 44))
+            k.addCurve(to: CGPoint(x: 70, y: 79), control1: CGPoint(x: 71, y: 68), control2: CGPoint(x: 70, y: 74))
+            k.closeSubpath()
+            a.parts = base() + [k]
+            var m = Path(); m.move(to: CGPoint(x: 48, y: 28)); m.addCurve(to: CGPoint(x: 56, y: 68), control1: CGPoint(x: 64, y: 36), control2: CGPoint(x: 66, y: 54))
+            a.lines = [m]
+            a.dots = [(CGPoint(x: 37, y: 36), 2.4), (CGPoint(x: 22.5, y: 52), 1.5)]
+        }
+        return a
+    }
+}
+
 struct PieceView: View {
     let piece: Piece
     let size: CGFloat
 
-    var glyph: String {
-        // Filled glyphs for both colours; U+FE0E forces text (not emoji) presentation.
-        ["♟", "♞", "♝", "♜", "♛", "♚"][piece.kind.rawValue] + "\u{FE0E}"
-    }
+    private static let cache: [PieceArt] = [Kind.pawn, .knight, .bishop, .rook, .queen, .king].map { PieceArt.make($0) }
 
     var body: some View {
         let white = piece.side == .white
-        Text(glyph)
-            .font(.system(size: size * 0.82))
-            .foregroundColor(white ? .white : Color(red: 0.08, green: 0.08, blue: 0.1))
-            .shadow(color: white ? .black : .clear, radius: 0.6)
-            .shadow(color: white ? .black : .clear, radius: 0.6)
-            .shadow(color: white ? .black : .clear, radius: 0.6)
-            .minimumScaleFactor(0.5)
+        let art = PieceView.cache[piece.kind.rawValue]
+        Canvas { ctx, sz in
+            let s = min(sz.width, sz.height) * 1.05 / 100
+            let ox = (sz.width - 100 * s) / 2, oy = (sz.height - 100 * s) / 2 + sz.height * 0.01
+            let t = CGAffineTransform(translationX: ox, y: oy).scaledBy(x: s, y: s)
+            let top = white ? Color(red: 1, green: 1, blue: 1) : Color(red: 0.42, green: 0.42, blue: 0.47)
+            let bottom = white ? Color(red: 0.74, green: 0.75, blue: 0.80) : Color(red: 0.07, green: 0.07, blue: 0.09)
+            let ink = white ? Color(red: 0.10, green: 0.10, blue: 0.13) : Color.black
+            let detail = white ? Color(red: 0.25, green: 0.25, blue: 0.3) : Color(red: 0.78, green: 0.78, blue: 0.84)
+            let shading = GraphicsContext.Shading.linearGradient(
+                Gradient(colors: [top, bottom]),
+                startPoint: CGPoint(x: ox + 20 * s, y: oy + 10 * s), endPoint: CGPoint(x: ox + 80 * s, y: oy + 95 * s))
+            ctx.drawLayer { layer in
+                layer.addFilter(.shadow(color: .black.opacity(0.35), radius: s * 2.2, x: 0, y: s * 1.6))
+                for part in art.parts {
+                    let p = part.applying(t)
+                    layer.fill(p, with: shading)
+                    layer.stroke(p, with: .color(ink), style: StrokeStyle(lineWidth: 1.7 * s, lineJoin: .round))
+                }
+            }
+            for line in art.lines {
+                ctx.stroke(line.applying(t), with: .color(detail), style: StrokeStyle(lineWidth: 1.5 * s, lineCap: .round, lineJoin: .round))
+            }
+            for (pt, r) in art.dots {
+                let c = pt.applying(t)
+                ctx.fill(Path(ellipseIn: CGRect(x: c.x - r * s, y: c.y - r * s, width: 2 * r * s, height: 2 * r * s)),
+                         with: .color(white ? ink : detail))
+            }
+        }
+        .frame(width: size, height: size)
     }
 }
 
