@@ -17,16 +17,16 @@ DROP POLICY IF EXISTS progress_update_own ON public.progress;
 DROP POLICY IF EXISTS progress_delete_own ON public.progress;
 
 CREATE POLICY progress_select_own ON public.progress FOR SELECT TO authenticated
-    USING (auth.uid() = user_id);
+    USING ((SELECT auth.uid()) = user_id);
 CREATE POLICY progress_insert_own ON public.progress FOR INSERT TO authenticated
-    WITH CHECK (auth.uid() = user_id);
+    WITH CHECK ((SELECT auth.uid()) = user_id);
 CREATE POLICY progress_update_own ON public.progress FOR UPDATE TO authenticated
-    USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+    USING ((SELECT auth.uid()) = user_id) WITH CHECK ((SELECT auth.uid()) = user_id);
 CREATE POLICY progress_delete_own ON public.progress FOR DELETE TO authenticated
-    USING (auth.uid() = user_id);
+    USING ((SELECT auth.uid()) = user_id);
 
 CREATE OR REPLACE FUNCTION public.touch_updated_at() RETURNS trigger
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
     NEW.updated_at := now();
     RETURN NEW;
@@ -40,7 +40,7 @@ CREATE TRIGGER progress_touch BEFORE UPDATE ON public.progress
 -- In-app account deletion (required by App Store rules for apps with sign-up).
 -- Deleting the auth user cascades to public.progress.
 CREATE OR REPLACE FUNCTION public.delete_my_account() RETURNS void
-LANGUAGE sql SECURITY DEFINER SET search_path = public, auth AS $$
+LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $$
     DELETE FROM auth.users WHERE id = auth.uid();
 $$;
 
