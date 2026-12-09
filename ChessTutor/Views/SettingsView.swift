@@ -10,6 +10,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                AccountSection()
                 Section(tr("Language")) {
                     Picker(tr("Language"), selection: $lang) {
                         ForEach(AppLang.allCases) { Text($0.label).tag($0.rawValue) }

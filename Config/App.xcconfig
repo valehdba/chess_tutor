@@ -1,0 +1,3 @@
+// Shared build settings. Local, untracked secrets live in Local.xcconfig.
+// Copy Local.xcconfig.example to Local.xcconfig and fill in your Supabase project.
+#include? "Local.xcconfig"

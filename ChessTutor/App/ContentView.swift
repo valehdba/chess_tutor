@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ContentView: View {
+    @AppStorage("onboarded") private var onboarded = false
     var body: some View {
         TabView {
             LearnView().tabItem { Label(tr("Learn"), systemImage: "book.fill") }
@@ -9,5 +10,6 @@ struct ContentView: View {
             PlayView().tabItem { Label(tr("Play"), systemImage: "play.fill") }
             SettingsView().tabItem { Label(tr("Settings"), systemImage: "gearshape.fill") }
         }
+        .fullScreenCover(isPresented: Binding(get: { SupabaseConfig.isConfigured && !onboarded }, set: { _ in })) { WelcomeView() }
     }
 }

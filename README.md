@@ -36,3 +36,20 @@ ChessTutor/Content  lessons, openings, puzzles (plain Swift data) + Azerbaijani 
 ChessTutor/Views    SwiftUI screens
 Tools/              self-test, app icon generator (swift Tools/make_icon.swift <out.png>)
 ```
+
+## Accounts and cloud sync (Supabase)
+
+Sign-up, sign-in and progress sync use Supabase Auth and PostgREST over plain HTTPS (no extra packages).
+Guests can use the whole app; signing in saves lessons, solved puzzles and the Puzzle Rush record to the cloud
+and merges them across devices (progress only ever grows when merged).
+
+Setup:
+
+1. Create a Supabase project and run `supabase/migrations/0001_progress.sql` in the SQL editor
+   (table with row level security, plus `delete_my_account()` for in-app account deletion).
+2. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` (git-ignored) and set
+   `SUPABASE_HOST` (host only, no `https://`) and `SUPABASE_ANON_KEY`.
+3. Run `xcodegen generate` and build. Without these values the app runs in guest-only mode.
+
+Notes: the session is stored in the iOS Keychain. Never put the `service_role` key in the app.
+In Supabase Auth settings, email confirmation is on by default; the app handles both modes.

@@ -15,7 +15,18 @@ final class ProgressStore: ObservableObject {
     func solvePuzzle(_ id: String) { objectWillChange.send(); puzzlesRaw = (ids(puzzlesRaw).union([id])).sorted().joined(separator: ",") }
     func completeOpening(_ id: String) { objectWillChange.send(); openingsRaw = (ids(openingsRaw).union([id])).sorted().joined(separator: ",") }
 
-    func resetAll() { objectWillChange.send(); lessonsRaw = ""; puzzlesRaw = ""; openingsRaw = "" }
+    func resetAll() {
+        objectWillChange.send(); lessonsRaw = ""; puzzlesRaw = ""; openingsRaw = ""
+        NotificationCenter.default.post(name: .progressWasReset, object: nil)
+    }
+
+    private var observer: NSObjectProtocol?
+    init() {
+        // Cloud sync writes merged progress straight to UserDefaults; refresh the UI when that happens.
+        observer = NotificationCenter.default.addObserver(forName: .progressChangedExternally, object: nil, queue: .main) { [weak self] _ in
+            self?.objectWillChange.send()
+        }
+    }
 
     var lessonCount: Int { ids(lessonsRaw).count }
     var puzzleCount: Int { ids(puzzlesRaw).count }

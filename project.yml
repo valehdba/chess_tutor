@@ -9,11 +9,19 @@ settings:
     SWIFT_VERSION: "5.9"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
+configFiles:
+  Debug: Config/App.xcconfig
+  Release: Config/App.xcconfig
 targets:
   ChessTutor:
     type: application
     platform: iOS
     sources: [ChessTutor]
+    info:
+      path: ChessTutor/App/Info.plist
+      properties:
+        SupabaseHost: $(SUPABASE_HOST)
+        SupabaseAnonKey: $(SUPABASE_ANON_KEY)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.iktex.ChessTutor

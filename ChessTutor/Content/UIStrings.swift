@@ -2,7 +2,7 @@ import Foundation
 
 /// Azerbaijani translations for interface strings. The English text is the key.
 enum UIStrings {
-    static let az: [String: String] = [
+    static let base: [String: String] = [
         // Tabs & titles
         "Learn": "Öyrən", "Openings": "Debütlər", "Puzzles": "Tapmacalar", "Play": "Oyun", "Settings": "Ayarlar",
         "Learn Chess": "Şahmat öyrən", "Play & Learn": "Oyna və öyrən",
