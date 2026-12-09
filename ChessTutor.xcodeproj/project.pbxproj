@@ -14,6 +14,7 @@
 		3398D43B096521C915E0E28A /* Translations_az.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ABA10B69FF3A682A722FF9D /* Translations_az.swift */; };
 		37833C0B3A3A687CA91293A4 /* Chess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4782841F966CDD19D92B7098 /* Chess.swift */; };
 		3BEDCAD1B97CD0A1ED4C50A0 /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C6FB4F9728B508A16047088 /* BoardView.swift */; };
+		3DC5A7F71BDB51B9D77AC88B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4D87006C40C797F12C491D29 /* PrivacyInfo.xcprivacy */; };
 		3DF72A5BFD25339513249B3D /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47A194FFF222A1156CAA983D /* AccountStore.swift */; };
 		55D1A4B76210CDCF7BF635FC /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78FB6EBB6D3AEED0E7D48888 /* Search.swift */; };
 		5FBD56F6116CBAD49B493BE6 /* LessonsMore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67108409D2E6F3CBB847A4D8 /* LessonsMore.swift */; };
@@ -44,6 +45,7 @@
 		2829D7FA91014AA470C78749 /* Coach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coach.swift; sourceTree = "<group>"; };
 		4782841F966CDD19D92B7098 /* Chess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chess.swift; sourceTree = "<group>"; };
 		47A194FFF222A1156CAA983D /* AccountStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStore.swift; sourceTree = "<group>"; };
+		4D87006C40C797F12C491D29 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		5E169ABEA28A151BFB0E01C4 /* Lang.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lang.swift; sourceTree = "<group>"; };
 		64A6724F58E698923A7F2F92 /* Openings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Openings.swift; sourceTree = "<group>"; };
 		67108409D2E6F3CBB847A4D8 /* LessonsMore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonsMore.swift; sourceTree = "<group>"; };
@@ -150,6 +152,7 @@
 			isa = PBXGroup;
 			children = (
 				C7E212140DDF3173B48DD4AA /* Assets.xcassets */,
+				4D87006C40C797F12C491D29 /* PrivacyInfo.xcprivacy */,
 				59D4B980F3B4D416419B2779 /* App */,
 				5285D878998DBF1B16C7469C /* Content */,
 				34B74AE7CB4C565DB1170E79 /* Engine */,
@@ -224,6 +227,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BFDD8B2A2AB799F7D6353D15 /* Assets.xcassets in Resources */,
+				3DC5A7F71BDB51B9D77AC88B /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

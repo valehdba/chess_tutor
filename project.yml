@@ -20,6 +20,7 @@ targets:
     info:
       path: ChessTutor/App/Info.plist
       properties:
+        ITSAppUsesNonExemptEncryption: false
         SupabaseHost: $(SUPABASE_HOST)
         SupabaseAnonKey: $(SUPABASE_ANON_KEY)
     settings:
