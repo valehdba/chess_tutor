@@ -1,3 +1,7 @@
+---
+title: Chess Tutor — Privacy Policy
+---
+
 # Chess Tutor — Privacy Policy
 
 _Last updated: 2026-12-09_
@@ -22,13 +26,13 @@ Accounts and data are hosted by [Supabase](https://supabase.com). Your password 
 - Games you play against the built-in engine run entirely on your device and are not uploaded.
 
 ## Deleting your data
-Open **Settings → Account → Delete account** in the app. This permanently deletes your account and all cloud data linked to it. You can also email the address below and we will delete it for you.
+Open **Settings → Account → Delete account** in the app. This permanently deletes your account and all cloud data linked to it. You can also contact us (see below) and we will delete it for you.
 
 ## Children
 The app is suitable for all ages. It does not knowingly collect personal data from children beyond an optional account email.
 
 ## Contact
-**[CONTACT EMAIL — fill in before publishing]**
+Open an issue at <https://github.com/valehdba/chess_tutor/issues> (do not post personal data there; ask for a private channel and we will reply).
 
 ---
 
@@ -56,7 +60,7 @@ Hesablar və məlumatlar [Supabase](https://supabase.com) üzərində saxlanıl�
 - Kompüterə qarşı oynadığınız oyunlar tamamilə cihazınızda keçir və yüklənmir.
 
 ## Məlumatların silinməsi
-Tətbiqdə **Ayarlar → Hesab → Hesabı sil** seçin. Hesabınız və buludakı bütün məlumatlar birdəfəlik silinir. Alternativ olaraq aşağıdakı ünvana yaza bilərsiniz.
+Tətbiqdə **Ayarlar → Hesab → Hesabı sil** seçin. Hesabınız və buludakı bütün məlumatlar birdəfəlik silinir. Alternativ olaraq aşağıdakı kontakt vasitəsilə bizə müraciət edə bilərsiniz.
 
 ## Əlaqə
-**[ƏLAQƏ E-POÇTU — dərc etməzdən əvvəl doldurun]**
+<https://github.com/valehdba/chess_tutor/issues> ünvanında müraciət açın (orada şəxsi məlumat yazmayın; özəl əlaqə kanalı istəyin, cavab verəcəyik).

@@ -1,0 +1,5 @@
+title: Chess Tutor
+theme: jekyll-theme-minimal
+exclude:
+  - appstore
+  - RELEASE.md
