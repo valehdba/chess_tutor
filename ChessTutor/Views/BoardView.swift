@@ -11,6 +11,22 @@ struct BoardView: View {
     private var dark: Color { (BoardTheme(rawValue: themeRaw) ?? .classic).dark }
 
     var body: some View {
+        // A clear square fixes the layout height to the width (a bare GeometryReader
+        // inside a ScrollView can end up shorter than wide and clip the board).
+        Color.clear
+            .aspectRatio(1, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay { boardBody }
+            .confirmationDialog(tr("Promote to"), isPresented: Binding(
+                get: { model.pendingPromotion != nil },
+                set: { if !$0 { model.pendingPromotion = nil } })) {
+                ForEach([Kind.queen, .rook, .bishop, .knight], id: \.self) { k in
+                    Button(k.localName.capitalized) { model.choosePromotion(k) }
+                }
+            }
+    }
+
+    private var boardBody: some View {
         GeometryReader { geo in
             let size = min(geo.size.width, geo.size.height)
             let cell = size / 8
@@ -38,14 +54,6 @@ struct BoardView: View {
             .frame(width: size, height: size)
             .clipShape(RoundedRectangle(cornerRadius: 6))
             .shadow(radius: 4, y: 2)
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .confirmationDialog(tr("Promote to"), isPresented: Binding(
-            get: { model.pendingPromotion != nil },
-            set: { if !$0 { model.pendingPromotion = nil } })) {
-            ForEach([Kind.queen, .rook, .bishop, .knight], id: \.self) { k in
-                Button(k.localName.capitalized) { model.choosePromotion(k) }
-            }
         }
     }
 
