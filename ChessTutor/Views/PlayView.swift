@@ -110,7 +110,7 @@ struct GameView: View {
         HStack {
             Circle().fill(side == .white ? Color.white : Color.black).overlay(Circle().stroke(.secondary)).frame(width: 14, height: 14)
             Text(name).font(.subheadline.bold())
-            Text(capturedText(by: side)).font(.callout)
+            capturedRow(by: side)
             let diff = materialDiff(for: side)
             if diff > 0 { Text("+\(diff)").font(.caption.bold()).foregroundStyle(.secondary) }
             Spacer()
@@ -176,16 +176,23 @@ struct GameView: View {
 
     private static let full: [Kind: Int] = [.pawn: 8, .knight: 2, .bishop: 2, .rook: 2, .queen: 1]
 
-    /// Pieces of the opponent that `side` has captured.
-    private func capturedText(by side: Side) -> String {
-        let glyphs: [Kind: String] = [.pawn: "♟", .knight: "♞", .bishop: "♝", .rook: "♜", .queen: "♛"]
-        var out = ""
+    /// Pieces of the opponent that `side` has captured, most valuable first.
+    private func capturedKinds(by side: Side) -> [Kind] {
+        var out: [Kind] = []
         for k in [Kind.queen, .rook, .bishop, .knight, .pawn] {
             let present = model.position.board.compactMap { $0 }.filter { $0.side == side.opposite && $0.kind == k }.count
-            let missing = max((Self.full[k] ?? 0) - present, 0)
-            out += String(repeating: (glyphs[k] ?? "") + "\u{FE0E}", count: missing)
+            out += Array(repeating: k, count: max((Self.full[k] ?? 0) - present, 0))
         }
         return out
+    }
+
+    private func capturedRow(by side: Side) -> some View {
+        HStack(spacing: -9) {
+            ForEach(Array(capturedKinds(by: side).enumerated()), id: \.offset) { _, k in
+                PieceView(piece: Piece(kind: k, side: side.opposite), size: 26)
+            }
+        }
+        .frame(height: 26)
     }
 
     private func materialDiff(for side: Side) -> Int {
