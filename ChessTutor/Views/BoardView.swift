@@ -51,7 +51,7 @@ struct BoardView: View {
                         .allowsHitTesting(false)
                 }
             }
-            .frame(width: size, height: size)
+            .frame(width: size, height: size, alignment: .topLeading)
             .clipShape(RoundedRectangle(cornerRadius: 6))
             .shadow(radius: 4, y: 2)
         }
